@@ -55,7 +55,7 @@ button{cursor:pointer}
   <div class="wrap">
     <div>
       <h1>La cena de Nochevieja</h1>
-      <p class="sub">Apuntad lo que hace falta, quién lo trae y cómo lo veis. Todo se guarda al momento y lo ve todo el mundo.</p>
+      <p class="sub">Apuntad la comida, la bebida y los accesorios que hacen falta, quién lo trae y cómo lo veis. Todo se guarda al momento y lo ve todo el mundo.</p>
       <div class="count" id="count" aria-label="Cuenta atrás para las campanadas">
         <div><b id="cd-d">–</b><span>días</span></div>
         <div><b id="cd-h">–</b><span>horas</span></div>
@@ -110,6 +110,7 @@ button{cursor:pointer}
 <style>
 main{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);align-items:start}
+.full{grid-column:1/-1}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,28px);box-shadow:0 10px 30px -18px rgba(90,16,39,.45)}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:12px}
@@ -143,6 +144,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
   <div class="wrap cols" id="cols">
     <section class="sec" data-sec="comida" aria-labelledby="h-comida"></section>
     <section class="sec" data-sec="bebida" aria-labelledby="h-bebida"></section>
+    <section class="sec full" data-sec="accesorios" aria-labelledby="h-accesorios"></section>
   </div>
 </main>
 
@@ -205,11 +207,13 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 const URL_SB='https://isylpuowetmqgfmslrhb.supabase.co';
 const KEY='sb_publishable_gdyudfykNUX_o6FUT-zuMA_2J6KuTaq';
 const sb=window.supabase.createClient(URL_SB,KEY);
-const SECS={comida:'Comida',bebida:'Bebida'};
+const SECS={comida:'Comida',bebida:'Bebida',accesorios:'Accesorios'};
+const DE={comida:'de la comida',bebida:'de la bebida',accesorios:'de los accesorios'};
+const EJ={comida:'Ej. Langostinos',bebida:'Ej. Vino tinto',accesorios:'Ej. Proyector'};
 const EST={rojo:'Aún no me convence',amarillo:'Buen camino, pero falta',verde:'Ya estaría todo'};
 const NEXT={rojo:'amarillo',amarillo:'verde',verde:'rojo'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={items:[],secs:{comida:'rojo',bebida:'rojo'},loaded:false};
+const S={items:[],secs:{comida:'rojo',bebida:'rojo',accesorios:'rojo'},loaded:false};
 const $=id=>document.getElementById(id);
 const ICON={edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
 
@@ -229,8 +233,8 @@ tick();setInterval(tick,1000);
 for(const el of document.querySelectorAll('.sec')){const k=el.dataset.sec;
   el.innerHTML=`<div class="sec-h"><h2 id="h-${k}">${SECS[k]}</h2><small id="n-${k}"></small></div>
   <div class="light" role="radiogroup" aria-label="Valoración de ${SECS[k]}">${Object.keys(EST).map(e=>`<button type="button" role="radio" data-light="${e}" aria-checked="false"><i class="dot ${e}"></i>${EST[e]}</button>`).join('')}</div>
-  <p class="light-note">Valoración general de la ${k}: la podéis cambiar cualquiera.</p>
-  <form class="add" data-add="${k}"><input class="n" name="nombre" maxlength="120" required placeholder="${k==='comida'?'Ej. Langostinos':'Ej. Vino tinto'}" aria-label="Qué"><input name="cantidad" maxlength="60" placeholder="Cantidad" aria-label="Cantidad"><input name="responsable" maxlength="60" placeholder="¿Quién?" aria-label="Quién lo trae"><button class="btn">Añadir</button></form>
+  <p class="light-note">Valoración general ${DE[k]}: la podéis cambiar cualquiera.</p>
+  <form class="add" data-add="${k}"><input class="n" name="nombre" maxlength="120" required placeholder="${EJ[k]}" aria-label="Qué"><input name="cantidad" maxlength="60" placeholder="Cantidad" aria-label="Cantidad"><input name="responsable" maxlength="60" placeholder="¿Quién?" aria-label="Quién lo trae"><button class="btn">Añadir</button></form>
   <ul class="list" id="l-${k}"><li class="empty">Cargando…</li></ul>`}
 
 function render(){
