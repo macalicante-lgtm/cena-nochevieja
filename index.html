@@ -69,8 +69,8 @@ button{cursor:pointer}
       </div>
       <div class="sum" id="sum"></div>
     </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 400 400">
+    <div class="art">
+      <svg viewBox="0 0 400 400" role="img" aria-label="Reloj con la hora de Alicante">
         <defs>
           <radialGradient id="face" cx="45%" cy="40%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ead7b0"/></radialGradient>
           <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#b8903f"/><stop offset="1" stop-color="#f1d98f"/></linearGradient>
@@ -94,8 +94,9 @@ button{cursor:pointer}
           <text x="200" y="118">XII</text><text x="290" y="208">III</text><text x="200" y="298">VI</text><text x="110" y="208">IX</text>
         </g>
         <g stroke="#3d0a1d" stroke-linecap="round">
-          <line x1="200" y1="200" x2="200" y2="146" stroke-width="7"/>
-          <line x1="200" y1="200" x2="197" y2="128" stroke-width="4"/>
+          <line id="hh" x1="200" y1="200" x2="200" y2="146" stroke-width="7"/>
+          <line id="hm" x1="200" y1="200" x2="200" y2="122" stroke-width="4"/>
+          <line id="hs" x1="200" y1="214" x2="200" y2="114" stroke-width="2" stroke="#c0392b"/>
         </g>
         <circle cx="200" cy="200" r="9" fill="#3d0a1d"/>
         <circle cx="200" cy="200" r="4" fill="#ecd59a"/>
@@ -292,7 +293,16 @@ const myName=()=>me.value.trim();
 const target=new Date('2027-01-01T00:00:00+01:00').getTime();
 function tick(){let d=Math.max(0,target-Date.now());const p=n=>String(n).padStart(2,'0');
   $('cd-d').textContent=Math.floor(d/864e5);$('cd-h').textContent=p(Math.floor(d/36e5)%24);$('cd-m').textContent=p(Math.floor(d/6e4)%60);$('cd-s').textContent=p(Math.floor(d/1e3)%60)}
-tick();setInterval(tick,1000);
+/* reloj con la hora real de España peninsular (Alicante) */
+const fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+function clock(){const pt={};for(const x of fmt.formatToParts(new Date()))pt[x.type]=+x.value;
+  const h=pt.hour%12,m=pt.minute,sec=pt.second;
+  $('hh').setAttribute('transform',`rotate(${h*30+m*.5} 200 200)`);
+  $('hm').setAttribute('transform',`rotate(${m*6+sec*.1} 200 200)`);
+  $('hs').setAttribute('transform',`rotate(${sec*6} 200 200)`);
+  $('hh').closest('svg').setAttribute('aria-label',`Son las ${pt.hour}:${String(m).padStart(2,'0')} en Alicante`)}
+function both(){tick();clock()}
+both();setInterval(both,1000);
 
 /* esqueleto de cada sección */
 for(const el of document.querySelectorAll('.sec')){const k=el.dataset.sec;
