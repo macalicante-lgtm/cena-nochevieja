@@ -62,6 +62,7 @@ button{cursor:pointer}
         <div><b id="cd-m">–</b><span>min</span></div>
         <div><b id="cd-s">–</b><span>seg</span></div>
       </div>
+      <button class="sim" id="sim" type="button">Simular las 12:00</button>
       <div class="who">
         <label for="me">¿Quién eres?</label>
         <input id="me" maxlength="60" placeholder="Tu nombre, para «me lo pido»" autocomplete="given-name">
@@ -199,6 +200,70 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
     <div class="row"><button type="button" class="ghost2" id="dlg-x">Cancelar</button><button class="btn" value="ok">Guardar</button></div>
   </form>
 </dialog>
+
+<style>
+.sim{background:transparent;border:1px solid rgba(236,213,154,.55);color:#ecd59a;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600;margin:-8px 0 22px}
+.sim:hover{background:rgba(236,213,154,.12)}
+.ny{position:fixed;inset:0;z-index:20;display:none;place-items:center;align-content:center;gap:clamp(12px,3vh,28px);padding:24px;background:radial-gradient(80% 70% at 50% 40%,#7a1836 0%,#2b0b18 70%,#14040b 100%);overflow:hidden;text-align:center}
+.ny.on{display:grid;animation:nyin .4s ease-out}
+@keyframes nyin{from{opacity:0}to{opacity:1}}
+.ny .face{width:min(64vw,52vh,380px);aspect-ratio:1;animation:facepop .7s cubic-bezier(.2,1.6,.4,1) both,shake .18s 1.2s 6 linear}
+@keyframes facepop{from{transform:scale(.2) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+@keyframes shake{25%{transform:translate(-4px,2px) rotate(-2deg)}75%{transform:translate(4px,-2px) rotate(2deg)}}
+.ny svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 20px 40px rgba(0,0,0,.55))}
+.jaw{animation:jaw .9s .9s ease-in-out infinite}
+@keyframes jaw{0%,100%{transform:translateY(0)}30%,65%{transform:translateY(15px)}}
+.eye{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:eyepop .5s .7s cubic-bezier(.2,1.8,.4,1) forwards,blink 3.2s 2.5s infinite}
+@keyframes eyepop{to{transform:scale(1)}}
+@keyframes blink{0%,94%,100%{transform:scale(1)}97%{transform:scale(1,.1)}}
+.spark{animation:tw 1.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.4}to{opacity:1}}
+.hny{margin:0;font-family:Limelight,Georgia,serif;font-weight:400;font-size:clamp(38px,9vw,104px);line-height:1;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hny span{display:inline-block;opacity:0;animation:let .5s cubic-bezier(.2,1.6,.4,1) forwards,bob 1.6s ease-in-out infinite alternate}
+.hny .sp{width:.3em}
+@keyframes let{from{opacity:0;transform:translateY(60px) scale(.3)}to{opacity:1;transform:none}}
+@keyframes bob{to{translate:0 -10px}}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.ny-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.12);color:#f6ead2;border:1px solid rgba(236,213,154,.5);border-radius:99px;padding:8px 18px;min-height:44px;font-weight:600;z-index:2}
+@media (prefers-reduced-motion:reduce){.eye{transform:scale(1)}.hny span{opacity:1}}
+</style>
+<div class="ny" id="ny" role="dialog" aria-modal="true" aria-label="¡Feliz año nuevo!">
+  <button class="ny-x" id="ny-x">Cerrar</button>
+  <div id="conf" aria-hidden="true"></div>
+  <div class="face" aria-hidden="true">
+    <svg viewBox="12 8 196 196">
+      <defs>
+        <clipPath id="cf"><circle cx="112" cy="104" r="90"/></clipPath>
+        <clipPath id="cj"><path d="M95 115 Q113 117.5 131 116.5 L146 128 L140 150 L114 160 L88 152 L78 134 Z"/></clipPath>
+        <clipPath id="cm"><rect x="80" y="118.2" width="66" height="30"/></clipPath>
+        <radialGradient id="iris" cx="50%" cy="65%"><stop offset="0" stop-color="#c98a3c"/><stop offset=".55" stop-color="#6a3512"/><stop offset="1" stop-color="#2a1205"/></radialGradient>
+        <g id="aeye">
+          <ellipse rx="13" ry="16" fill="#fff" stroke="#1a0b0b" stroke-width="2"/>
+          <ellipse cy="2" rx="9.5" ry="12.5" fill="url(#iris)"/>
+          <ellipse cy="3" rx="4.6" ry="6.2" fill="#120606"/>
+          <ellipse class="spark" cx="-3.6" cy="-4" rx="3.4" ry="4.2" fill="#fff"/>
+          <circle class="spark" cx="3.8" cy="6.5" r="1.8" fill="#fff"/>
+          <path d="M-15 -9 Q-2 -22 15 -10" fill="none" stroke="#1a0b0b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M11 -12 l6 -5 M13 -9 l7 -2" stroke="#1a0b0b" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <circle cx="112" cy="104" r="96" fill="#ecd59a"/>
+      <g clip-path="url(#cf)">
+        <image href="cara.jpg" width="200" height="200"/>
+        <g clip-path="url(#cm)">
+          <ellipse cx="113" cy="118" rx="17" ry="16" fill="#3a0608"/>
+          <path d="M98 118 H129 V122 Q113 124.5 98 122 Z" fill="#fbf7ee"/>
+          <ellipse cx="114" cy="133" rx="11" ry="6" fill="#d9555f"/>
+        </g>
+        <g class="jaw"><image href="cara.jpg" width="200" height="200" clip-path="url(#cj)"/></g>
+        <g transform="translate(101 79) rotate(-6)"><use href="#aeye" class="eye"/></g>
+        <g transform="translate(137 87) rotate(8)"><use href="#aeye" class="eye"/></g>
+      </g>
+    </svg>
+  </div>
+  <h2 class="hny" id="hny">¡Feliz año nuevo!!</h2>
+</div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>Deshacer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -310,6 +375,20 @@ $('dlg-x').addEventListener('click',()=>dlg.close());
 df.addEventListener('submit',e=>{e.preventDefault();const ch={};for(const n of ['nombre','cantidad','responsable','estado','notas'])ch[n]=df.elements[n].value.trim();
   if(!ch.nombre)return;dlg.close();patch(editing,ch)});
 
+
+/* ¡Feliz año nuevo! */
+const ny=$('ny'),COLS=['#ecd59a','#ff6b5b','#8dc63f','#f2b705','#ff8ad8','#6fd3ff','#ffffff'];
+$('hny').innerHTML=[...'¡Feliz año nuevo!!'].map((c,i)=>c===' '?'<span class="sp"> </span>':`<span style="color:${COLS[i%COLS.length]};animation-delay:${1.1+i*.07}s,${1.6+i*.07}s">${esc(c)}</span>`).join('');
+let lastFocus=null;
+function celebrate(){if(ny.classList.contains('on'))return;lastFocus=document.activeElement;
+  $('conf').innerHTML=Array.from({length:70},(_,i)=>`<i class="conf" style="left:${Math.random()*100}%;background:${COLS[i%COLS.length]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s;transform:rotate(${Math.random()*180}deg)"></i>`).join('');
+  ny.classList.remove('on');void ny.offsetWidth;ny.classList.add('on');$('ny-x').focus()}
+function closeNy(){ny.classList.remove('on');$('conf').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$('sim').addEventListener('click',celebrate);
+$('ny-x').addEventListener('click',closeNy);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ny.classList.contains('on'))closeNy()});
+let fired=false;
+setInterval(()=>{const n=Date.now();if(!fired&&n>=target&&n<target+36e5){fired=true;celebrate()}},500);
 /* exportar */
 const today=()=>new Date().toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'});
 function asText(){let t=`CENA DE NOCHEVIEJA\nListado a ${today()}\n`;
